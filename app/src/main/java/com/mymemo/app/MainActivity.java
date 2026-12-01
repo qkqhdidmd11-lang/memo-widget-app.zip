@@ -6,9 +6,17 @@ import android.content.Context;
 import android.os.Bundle;
 import android.view.ViewGroup;
 import android.view.WindowManager;
-import android.webkit.*;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
+
 import androidx.webkit.WebViewAssetLoader;
+
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
@@ -20,10 +28,12 @@ public class MainActivity extends Activity {
     static class Bridge {
         Context c;
         Bridge(Context c) { this.c = c; }
+
         @JavascriptInterface
         public void setAlarm(String id, String time, String title) {
             try { Alarms.set(c, id, Long.parseLong(time), title); } catch (Exception e) { }
         }
+
         @JavascriptInterface
         public void saveTodos(String t) {
             c.getSharedPreferences("w", 0).edit().putString("t", t).apply();
@@ -34,26 +44,25 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        // 최근 앱 화면/스크린샷에서 메모가 보이지 않게 막음
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
-        if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+        if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
+        }
 
-        // 애드몹 초기화
         MobileAds.initialize(this, initializationStatus -> {});
 
-        // 전체 세로 레이아웃 생성 (위: 메모장 웹뷰, 아래: 배너 광고)
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
 
         w = new WebView(this);
         LinearLayout.LayoutParams webParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.0f);
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.0F);
         w.setLayoutParams(webParams);
 
         WebSettings s = w.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
         w.setWebViewClient(new WebViewClient() {
@@ -62,15 +71,18 @@ public class MainActivity extends Activity {
                 return loader.shouldInterceptRequest(r.getUrl());
             }
         });
+
         w.setWebChromeClient(new WebChromeClient() {
             @Override
-            public boolean onJsConfirm(WebView v, String url, String msg, final JsResult r) {
+            public boolean onJsConfirm(WebView v, String url, String msg, final android.webkit.JsResult r) {
                 new AlertDialog.Builder(MainActivity.this).setMessage(msg)
                         .setPositiveButton("확인", (d, i) -> r.confirm())
                         .setNegativeButton("취소", (d, i) -> r.cancel())
                         .setOnCancelListener(d -> r.cancel()).show();
                 return true;
             }
+        });
+
         w.addJavascriptInterface(new Bridge(getApplicationContext()), "Android");
         w.loadUrl("https://appassets.androidplatform.net/assets/index.html");
 
