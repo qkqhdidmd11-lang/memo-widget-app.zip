@@ -71,19 +71,17 @@ public class MainActivity extends Activity {
                         .setOnCancelListener(d -> r.cancel()).show();
                 return true;
             }
-        });
-        w.addJavascriptInterface(new Bridge(getApplicationContext()), "Android");
-        w.loadUrl("https://androidplatform.net");
+w.addJavascriptInterface(new Bridge(getApplicationContext()), "Android");
+        w.loadUrl("https://appassets.androidplatform.net/assets/index.html");
 
-        // 하단 애드몹 배너 생성 (현재는 안전한 구글 테스트 배너 ID 적용)
+        // 하단 애드몹 배너 생성
         AdView adView = new AdView(this);
         adView.setAdSize(AdSize.BANNER);
-        adView.setAdUnitId("ca-app-pub-3940256099942544/6300978111");
+        adView.setAdUnitId("ca-app-pub-3046730869996127/8290620105");
         LinearLayout.LayoutParams adParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         adView.setLayoutParams(adParams);
-        adView.loadAd(new AdRequest.Builder().build());
-
+        adView.loadAd(new AdRequest.Builder().build());       
         // 화면에 웹뷰와 광고 순서대로 배치
         layout.addView(w);
         layout.addView(adView);
