@@ -116,6 +116,9 @@ header button{padding:8px 12px;border-radius:10px;background:var(--card);border:
 .cact{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 #tp{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:24px}
 #tp .sbx{max-height:80vh}
+.amt{position:relative;flex:1;min-width:0;display:block}
+.amt input{width:100%;padding-right:34px;text-align:right}
+.amt span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mu);pointer-events:none}
 #tl2{overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:40px}
 .tr{display:flex;align-items:center;gap:8px;border:1px solid var(--bd);border-radius:10px;padding:8px 10px;font-size:14px}
 .tr span{flex:1;min-width:0}
@@ -158,7 +161,7 @@ header button{padding:8px 12px;border-radius:10px;background:var(--card);border:
     <div class="sum"><div><small>수입</small><b id="si" class="in"></b></div><div><small>지출</small><b id="so" class="out"></b></div><div><small>잔액</small><b id="sb"></b></div></div>
     <div class="lf">
       <div class="seg"><button id="ko" class="on">지출</button><button id="ki">수입</button></div>
-      <div class="lr"><input id="la" type="number" inputmode="numeric" placeholder="금액(원)"><select id="lc"></select></div>
+      <div class="lr"><div class="amt"><input id="la" type="text" inputmode="numeric" autocomplete="off" placeholder="금액"><span>원</span></div><select id="lc"></select></div>
       <div class="lr"><input id="ld" type="date"><input id="lnote" placeholder="메모(선택)"></div>
       <button id="lad" class="pri">추가</button>
     </div>
@@ -384,7 +387,7 @@ function cVal(){
 function cToLedger(k){
   var v=cVal();if(v===null)return;var n=parseFloat(v);
   if(!(n>0)){toast('금액은 0보다 커야 해요');return}
-  var r=Math.round(n);setKind(k);$('la').value=String(r);setTab('g');$('lnote').focus();
+  var r=Math.round(n);setKind(k);$('la').value=r.toLocaleString('ko-KR');setTab('g');$('lnote').focus();
   toast(r!==n?'소수점은 반올림해서 넣었어요. 분류를 고르고 추가를 눌러요':'금액을 입력했어요. 분류를 고르고 추가를 눌러요');
 }
 async function cToMemo(){
@@ -483,7 +486,7 @@ function renderL(){
 }
 async function saveL(){await persist();renderL()}
 function addL(){
-  var a=Math.round(Number($('la').value));if(!a||a<=0||!ck)return;
+  var a=Number($('la').value.replace(/[^0-9]/g,''));if(!a||a<=0||!ck)return;
   var d=$('ld').value||today();
   led.push({id:Date.now().toString(36),d:d,k:kind,a:a,c:$('lc').value,n:$('lnote').value.trim(),t:Date.now()});
   var p=d.split('-');ym={y:+p[0],m:+p[1]-1};
@@ -513,6 +516,7 @@ $('tbtn').onclick=function(){renderTr();$('tp').classList.remove('hide')};
 $('tcl').onclick=function(){$('tp').classList.add('hide')};
 $('te').onclick=emptyT;
 $('pbtn').onclick=chPin;
+$('la').oninput=function(){var s=this.value.replace(/[^0-9]/g,'').slice(0,13);this.value=s?Number(s).toLocaleString('ko-KR'):''};
 $('tm').onclick=function(){setTab('m')};$('tt').onclick=function(){setTab('t')};
 $('ta').onclick=addT;$('tdx').onclick=function(){$('td').value='';$('tti').value=''};$('ti').onkeydown=function(e){if(e.key==='Enter')addT()};
 $('tc').onclick=function(){todos.filter(function(y){return y.d}).forEach(function(y){toTrash('t',y)});todos=todos.filter(function(y){return !y.d});saveT()};
