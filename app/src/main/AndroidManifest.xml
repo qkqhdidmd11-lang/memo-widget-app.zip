@@ -50,6 +50,3 @@
 
     </application>
 </manifest>
-```[cite: 10]
-
-이 세 가지(이미지 업로드 + `strings.xml` + `AndroidManifest.xml`) 반영하고 Actions 빌드 돌린 다음 새 APK 깔아보세요! 홈 화면에 **나만의 비밀** 이름과 책 아이콘이 잘 뜨는지 확인되면 알려주세요[cite: 1, 9, 10].
